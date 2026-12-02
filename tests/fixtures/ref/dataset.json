@@ -1,0 +1,35 @@
+{
+  "store": [
+    { "store_id": 1, "region": "North", "country": "NO", "city": "Oslo" },
+    { "store_id": 2, "region": "North", "country": "SE", "city": null },
+    { "store_id": 3, "region": "South", "country": "ES", "city": "Madrid" }
+  ],
+  "product": [
+    { "product_id": 1, "category": "Toys", "subcategory": "Blocks", "brand": "BrandA", "list_price_cents": 500 },
+    { "product_id": 2, "category": "Toys", "subcategory": "Dolls", "brand": null, "list_price_cents": 700 },
+    { "product_id": 3, "category": "Books", "subcategory": "Fiction", "brand": "BrandB", "list_price_cents": 500 }
+  ],
+  "customer": [
+    { "customer_id": 1, "segment": "Retail", "signup_year": 2020 },
+    { "customer_id": 2, "segment": "Business", "signup_year": 2021 },
+    { "customer_id": 3, "segment": null, "signup_year": 2022 }
+  ],
+  "date": [
+    { "date_key": 20240105, "year": 2024, "quarter": 1, "month": 1, "month_key": 202401, "weekday": 5 },
+    { "date_key": 20240210, "year": 2024, "quarter": 1, "month": 2, "month_key": 202402, "weekday": 6 },
+    { "date_key": 20240315, "year": 2024, "quarter": 1, "month": 3, "month_key": 202403, "weekday": 5 },
+    { "date_key": 20240402, "year": 2024, "quarter": 2, "month": 4, "month_key": 202404, "weekday": 2 }
+  ],
+  "sales": [
+    { "sale_id": 1,  "date_key": 20240105, "store_id": 1, "product_id": 1, "customer_id": 1,    "channel": "web",     "units": 2, "amount_cents": 1000, "discount_cents": null },
+    { "sale_id": 2,  "date_key": 20240105, "store_id": 1, "product_id": 3, "customer_id": 2,    "channel": "store",   "units": 1, "amount_cents": 500,  "discount_cents": 50 },
+    { "sale_id": 3,  "date_key": 20240210, "store_id": 2, "product_id": 1, "customer_id": null, "channel": "web",     "units": 3, "amount_cents": 1500, "discount_cents": null },
+    { "sale_id": 4,  "date_key": 20240210, "store_id": 3, "product_id": 2, "customer_id": 3,    "channel": null,      "units": 1, "amount_cents": 700,  "discount_cents": 0 },
+    { "sale_id": 5,  "date_key": 20240315, "store_id": 3, "product_id": 1, "customer_id": 1,    "channel": "store",   "units": 4, "amount_cents": 2000, "discount_cents": 200 },
+    { "sale_id": 6,  "date_key": 20240315, "store_id": 2, "product_id": 3, "customer_id": 2,    "channel": "web",     "units": 2, "amount_cents": 1000, "discount_cents": null },
+    { "sale_id": 7,  "date_key": 20240402, "store_id": 1, "product_id": 2, "customer_id": null, "channel": "store",   "units": 1, "amount_cents": 700,  "discount_cents": 70 },
+    { "sale_id": 8,  "date_key": 20240402, "store_id": 3, "product_id": 3, "customer_id": 3,    "channel": "web",     "units": 5, "amount_cents": 2500, "discount_cents": null },
+    { "sale_id": 9,  "date_key": 20240402, "store_id": 2, "product_id": 1, "customer_id": 1,    "channel": "partner", "units": 1, "amount_cents": 333,  "discount_cents": null },
+    { "sale_id": 10, "date_key": 20240105, "store_id": 3, "product_id": 2, "customer_id": 2,    "channel": "web",     "units": 2, "amount_cents": 1334, "discount_cents": 0 }
+  ]
+}

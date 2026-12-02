@@ -1,0 +1,131 @@
+[
+  {
+    "name": "sum by region",
+    "working": "North = rows 1,2,3,6,7,9 = 1000+500+1500+1000+700+333 = 5033. South = rows 4,5,8,10 = 700+2000+2500+1334 = 6534.",
+    "spec": { "version": 1, "id": "f01", "mark": "bar", "dimensions": [{ "field": "store.region" }], "measures": [{ "name": "total", "agg": "sum", "field": "sales.amount_cents" }] },
+    "expected": { "columns": ["store.region", "total"], "rows": [["North", "5033"], ["South", "6534"]] }
+  },
+  {
+    "name": "avg rounds half away from zero to six places",
+    "working": "North 5033/6 = 838.8333...; South 6534/4 = 1633.5 exactly.",
+    "spec": { "version": 1, "id": "f02", "mark": "bar", "dimensions": [{ "field": "store.region" }], "measures": [{ "name": "avg", "agg": "avg", "field": "sales.amount_cents" }] },
+    "expected": { "columns": ["store.region", "avg"], "rows": [["North", "838.833333"], ["South", "1633.500000"]] }
+  },
+  {
+    "name": "count star, count column, count distinct",
+    "working": "Toys = products 1,2 = rows 1,3,4,5,7,9,10; customers 1,-,3,1,-,1,2 -> 5 non-null, 3 distinct. Books = rows 2,6,8; customers 2,2,3 -> 3, 2 distinct.",
+    "spec": { "version": 1, "id": "f03", "mark": "table", "dimensions": [{ "field": "product.category" }], "measures": [
+      { "name": "rows", "agg": "count" },
+      { "name": "with_customer", "agg": "count", "field": "sales.customer_id" },
+      { "name": "customers", "agg": "count_distinct", "field": "sales.customer_id" }
+    ] },
+    "expected": { "columns": ["product.category", "rows", "with_customer", "customers"], "rows": [["Books", "3", "3", "2"], ["Toys", "7", "5", "3"]] }
+  },
+  {
+    "name": "NULL dimension values form one group that sorts last",
+    "working": "Retail = c1 rows 1,5,9 -> 2+4+1 = 7. Business = c2 rows 2,6,10 -> 1+2+2 = 5. NULL = c3 rows 4,8 (segment NULL) plus rows 3,7 (no customer) -> 1+5+3+1 = 10.",
+    "spec": { "version": 1, "id": "f04", "mark": "bar", "dimensions": [{ "field": "customer.segment" }], "measures": [{ "name": "units", "agg": "sum", "field": "sales.units" }] },
+    "expected": { "columns": ["customer.segment", "units"], "rows": [["Business", "5"], ["Retail", "7"], [null, "10"]] }
+  },
+  {
+    "name": "neq drops NULLs; sort by measure descending",
+    "working": "channel <> 'web' keeps rows 2,5,7 (store) and 9 (partner); row 4 has NULL channel and is dropped. store = 500+2000+700 = 3200, partner = 333.",
+    "spec": { "version": 1, "id": "f05", "mark": "bar", "dimensions": [{ "field": "sales.channel" }], "measures": [{ "name": "total", "agg": "sum", "field": "sales.amount_cents" }], "filters": [{ "field": "sales.channel", "op": "neq", "value": "web" }], "sort": [{ "by": "total", "dir": "desc" }] },
+    "expected": { "columns": ["sales.channel", "total"], "rows": [["store", "3200"], ["partner", "333"]] }
+  },
+  {
+    "name": "ungrouped aggregate over no rows returns one row",
+    "working": "No store is in region West. SUM over nothing is NULL, COUNT(*) is 0.",
+    "spec": { "version": 1, "id": "f06", "mark": "table", "dimensions": [], "measures": [{ "name": "total", "agg": "sum", "field": "sales.amount_cents" }, { "name": "rows", "agg": "count" }], "filters": [{ "field": "store.region", "op": "eq", "value": "West" }] },
+    "expected": { "columns": ["total", "rows"], "rows": [[null, "0"]] }
+  },
+  {
+    "name": "ties broken by dimension ascending before limit",
+    "working": "Rows per month: Jan 1,2,10 = 3; Feb 3,4 = 2; Mar 5,6 = 2; Apr 7,8,9 = 3. Descending with ties by month ascending: 1,4,2,3; limit 3.",
+    "spec": { "version": 1, "id": "f07", "mark": "bar", "dimensions": [{ "field": "date.month" }], "measures": [{ "name": "rows", "agg": "count" }], "sort": [{ "by": "rows", "dir": "desc" }], "limit": 3 },
+    "expected": { "columns": ["date.month", "rows"], "rows": [["1", "3"], ["4", "3"], ["2", "2"]] }
+  },
+  {
+    "name": "min and max over numbers and text",
+    "working": "Toys amounts 1000,1500,700,2000,700,333,1334 -> 333..2000; brands BrandA and NULL -> min BrandA. Books 500,1000,2500; brand BrandB.",
+    "spec": { "version": 1, "id": "f08", "mark": "table", "dimensions": [{ "field": "product.category" }], "measures": [
+      { "name": "lo", "agg": "min", "field": "sales.amount_cents" },
+      { "name": "hi", "agg": "max", "field": "sales.amount_cents" },
+      { "name": "brand", "agg": "min", "field": "product.brand" }
+    ] },
+    "expected": { "columns": ["product.category", "lo", "hi", "brand"], "rows": [["Books", "500", "2500", "BrandB"], ["Toys", "333", "2000", "BrandA"]] }
+  },
+  {
+    "name": "between is inclusive; SUM of only NULLs is NULL",
+    "working": "date_key 20240210..20240315 keeps rows 3,4,5,6. North rows 3,6 have NULL discount -> NULL. South rows 4,5 -> 0+200 = 200.",
+    "spec": { "version": 1, "id": "f09", "mark": "bar", "dimensions": [{ "field": "store.region" }], "measures": [{ "name": "discount", "agg": "sum", "field": "sales.discount_cents" }], "filters": [{ "field": "date.date_key", "op": "between", "values": [20240210, 20240315] }] },
+    "expected": { "columns": ["store.region", "discount"], "rows": [["North", null], ["South", "200"]] }
+  },
+  {
+    "name": "avg by a nullable fact column",
+    "working": "web rows 1,3,6,8,10 units 2,3,2,5,2 -> 14/5 = 2.8. store rows 2,5,7 -> 6/3 = 2. partner row 9 -> 1. NULL channel row 4 -> 1.",
+    "spec": { "version": 1, "id": "f10", "mark": "bar", "dimensions": [{ "field": "sales.channel" }], "measures": [{ "name": "avg_units", "agg": "avg", "field": "sales.units" }] },
+    "expected": { "columns": ["sales.channel", "avg_units"], "rows": [["partner", "1.000000"], ["store", "2.000000"], ["web", "2.800000"], [null, "1.000000"]] }
+  },
+  {
+    "name": "running total along month",
+    "working": "Monthly sums: Jan 1000+500+1334 = 2834; Feb 1500+700 = 2200; Mar 2000+1000 = 3000; Apr 700+2500+333 = 3533. Running: 2834, 5034, 8034, 11567.",
+    "spec": { "version": 1, "id": "f11", "mark": "line", "dimensions": [{ "field": "date.month" }], "measures": [
+      { "name": "total", "agg": "sum", "field": "sales.amount_cents" },
+      { "name": "running", "agg": "sum", "field": "sales.amount_cents", "calc": { "type": "running_total", "along": ["date.month"] } }
+    ] },
+    "expected": { "columns": ["date.month", "total", "running"], "rows": [["1", "2834", "2834"], ["2", "2200", "5034"], ["3", "3000", "8034"], ["4", "3533", "11567"]] }
+  },
+  {
+    "name": "competition and dense rank with ties",
+    "working": "Counts by month 3,2,2,3. Descending competition: Jan,Apr = 1; Feb,Mar = 3. Dense: 1,2.",
+    "spec": { "version": 1, "id": "f12", "mark": "table", "dimensions": [{ "field": "date.month" }], "measures": [
+      { "name": "rows", "agg": "count" },
+      { "name": "rank", "agg": "count", "calc": { "type": "rank", "method": "competition", "order": "desc" } },
+      { "name": "dense", "agg": "count", "calc": { "type": "rank", "method": "dense", "order": "desc" } }
+    ] },
+    "expected": { "columns": ["date.month", "rows", "rank", "dense"], "rows": [["1", "3", "1", "1"], ["2", "2", "3", "2"], ["3", "2", "3", "2"], ["4", "3", "1", "1"]] }
+  },
+  {
+    "name": "percent of total",
+    "working": "5033/11567 = 0.435117143... -> 0.435117; 6534/11567 = 0.564882856... -> 0.564883.",
+    "spec": { "version": 1, "id": "f13", "mark": "bar", "dimensions": [{ "field": "store.region" }], "measures": [{ "name": "share", "agg": "sum", "field": "sales.amount_cents", "calc": { "type": "percent_of_total" } }] },
+    "expected": { "columns": ["store.region", "share"], "rows": [["North", "0.435117"], ["South", "0.564883"]] }
+  },
+  {
+    "name": "moving average, one preceding",
+    "working": "Units by month 5,4,6,7. Window of previous and current: 5, (5+4)/2, (4+6)/2, (6+7)/2.",
+    "spec": { "version": 1, "id": "f14", "mark": "line", "dimensions": [{ "field": "date.month" }], "measures": [{ "name": "ma", "agg": "sum", "field": "sales.units", "calc": { "type": "moving_avg", "along": ["date.month"], "preceding": 1, "following": 0, "minPeriods": 1 } }] },
+    "expected": { "columns": ["date.month", "ma"], "rows": [["1", "5.000000"], ["2", "4.500000"], ["3", "5.000000"], ["4", "6.500000"]] }
+  },
+  {
+    "name": "fixed LOD averaged per LOD group, not per row",
+    "working": "Per customer totals: c1 1000+2000+333 = 3333; c2 500+1000+1334 = 2834; c3 700+2500 = 3200; no customer 1500+700 = 2200. North touches c1,c2,NULL -> (3333+2834+2200)/3 = 2789. South touches c3,c1,c2 -> 9367/3 = 3122.333333.",
+    "spec": { "version": 1, "id": "f15", "mark": "bar", "dimensions": [{ "field": "store.region" }], "measures": [{ "name": "per_customer", "agg": "avg", "lod": { "kind": "fixed", "dims": ["customer.customer_id"], "inner": { "agg": "sum", "field": "sales.amount_cents" } } }] },
+    "expected": { "columns": ["store.region", "per_customer"], "rows": [["North", "2789.000000"], ["South", "3122.333333"]] }
+  },
+  {
+    "name": "exclude LOD gives the region total on every category row",
+    "working": "North Toys rows 1,3,7,9 = 3533; North Books rows 2,6 = 1500; South Toys rows 4,5,10 = 4034; South Books row 8 = 2500. Excluding category: North 5033, South 6534.",
+    "spec": { "version": 1, "id": "f16", "mark": "table", "dimensions": [{ "field": "store.region" }, { "field": "product.category" }], "measures": [
+      { "name": "total", "agg": "sum", "field": "sales.amount_cents" },
+      { "name": "region_total", "agg": "sum", "lod": { "kind": "exclude", "dims": ["product.category"], "inner": { "agg": "sum", "field": "sales.amount_cents" } } }
+    ] },
+    "expected": { "columns": ["store.region", "product.category", "total", "region_total"], "rows": [["North", "Books", "1500", "5033"], ["North", "Toys", "3533", "5033"], ["South", "Books", "2500", "6534"], ["South", "Toys", "4034", "6534"]] }
+  },
+  {
+    "name": "include LOD averages per category inside each region",
+    "working": "North (3533+1500)/2 = 2516.5; South (4034+2500)/2 = 3267.",
+    "spec": { "version": 1, "id": "f17", "mark": "bar", "dimensions": [{ "field": "store.region" }], "measures": [{ "name": "avg_cat", "agg": "avg", "lod": { "kind": "include", "dims": ["product.category"], "inner": { "agg": "sum", "field": "sales.amount_cents" } } }] },
+    "expected": { "columns": ["store.region", "avg_cat"], "rows": [["North", "2516.500000"], ["South", "3267.000000"]] }
+  },
+  {
+    "name": "rank of a NULL measure is NULL",
+    "working": "February keeps rows 3 and 4. North row 3 has a NULL discount -> SUM is NULL. South row 4 -> 0. Rank descending: South 1; a NULL measure gets a NULL rank.",
+    "spec": { "version": 1, "id": "f18", "mark": "table", "dimensions": [{ "field": "store.region" }], "measures": [
+      { "name": "discount", "agg": "sum", "field": "sales.discount_cents" },
+      { "name": "rank", "agg": "sum", "field": "sales.discount_cents", "calc": { "type": "rank", "method": "competition", "order": "desc" } }
+    ], "filters": [{ "field": "date.month", "op": "eq", "value": 2 }] },
+    "expected": { "columns": ["store.region", "discount", "rank"], "rows": [["North", null, null], ["South", "0", "1"]] }
+  }
+]

@@ -1,0 +1,22 @@
+{
+  "machine": "4 cores, 16 GB RAM, local SSD, no GPU; databases on the same machine with settings recorded with each run (tuning guide is VS-1401)",
+  "scale": "full = 100,000,000 fact rows from seed 1 unless a budget says otherwise",
+  "budgets": [
+    { "id": "B01", "what": "compile one spec to SQL, p99 across all 20,000 specs x 3 dialects", "limit_ms": 1, "scale": "n/a", "bench": "compile" },
+    { "id": "B02", "what": "reference evaluator, plain grouped chart (2 dimensions, 3 measures, 1 filter), wall time", "limit_ms": 350, "scale": "10,000,000 rows in memory", "bench": "ref_plain" },
+    { "id": "B03", "what": "reference evaluator, chart with one table calculation and one LOD measure, wall time", "limit_ms": 900, "scale": "10,000,000 rows in memory", "bench": "ref_calc" },
+    { "id": "B04", "what": "generate the full fact table as CSV shards with 4 workers", "limit_ms": 60000, "scale": "full", "bench": "generate" },
+    { "id": "B05", "what": "bulk load the full dataset: PostgreSQL / MariaDB / SQLite (each, indexes and statistics included)", "limit_ms": { "postgres": 900000, "mariadb": 1200000, "sqlite": 900000 }, "scale": "full", "bench": "load" },
+    { "id": "B06", "what": "cold chart refresh, p95 over the 24 dashboard specs in bench/dashboard.json, no cache", "limit_ms": { "postgres": 2000, "mariadb": 3000, "sqlite": 4000 }, "scale": "full", "bench": "cold" },
+    { "id": "B07", "what": "interactive refresh after a filter change on a dashboard already open, p95, all three databases", "limit_ms": 150, "scale": "full", "bench": "interactive" },
+    { "id": "B08", "what": "interactive refresh for charts with a table calculation or LOD measure, p95, all three databases", "limit_ms": 400, "scale": "full", "bench": "interactive_calc" },
+    { "id": "B09", "what": "server overhead per chart request excluding database time, p99", "limit_ms": 5, "scale": "full", "bench": "server" },
+    { "id": "B10", "what": "browser: render 50,000 marks from a response to first paint in Chrome", "limit_ms": 120, "scale": "n/a", "bench": "render" },
+    { "id": "B11", "what": "full cross-check: 20,000 specs x 3 databases compared with the reference, wall time", "limit_ms": 28800000, "scale": "full", "bench": "crosscheck" }
+  ],
+  "rules": [
+    "A budget is met only when measured at its stated scale on the stated machine. Runs at smaller scales are reported as projections and never count as met.",
+    "Interactive budgets (B07, B08) are measured with the result cache cleared of the exact query being timed; a cache hit on the identical query does not count.",
+    "Every timed chart must also pass the strict comparison with the reference; a fast wrong answer is a failure, not a pass."
+  ]
+}
