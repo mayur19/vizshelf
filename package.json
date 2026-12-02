@@ -1,0 +1,33 @@
+{
+  "name": "vizshelf",
+  "version": "0.1.0",
+  "description": "Drag fields onto shelves, get a chart: a chart-spec to SQL compiler for PostgreSQL, MariaDB and SQLite, checked against a reference evaluator.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && tsc -p web/tsconfig.json",
+    "test": "npm run build && node --test \"dist/tests/*.test.js\"",
+    "gen": "node dist/src/data/cli.js",
+    "specs": "node dist/src/specgen/cli.js",
+    "check": "node dist/src/check/cli.js",
+    "check:quick": "node dist/src/check/cli.js --specs 2000 --rows 20000 --seed 1",
+    "check:full": "node dist/src/check/cli.js --specs 20000 --scale full --seed 1",
+    "fixtures": "node dist/src/ref/fixtures-cli.js",
+    "bench": "node dist/src/bench/cli.js",
+    "serve": "node dist/src/server/main.js",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "mysql2": "^3.11.0",
+    "pg": "^8.12.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/pg": "^8.11.0",
+    "typescript": "^5.6.0"
+  }
+}
