@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vizshelf</title>
+  <style>
+    :root { --ink: #1d2433; --muted: #6b7385; --line: #dfe3ea; --accent: #2f6fdf; --bg: #f7f8fa; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 14px/1.4 system-ui, sans-serif; color: var(--ink); background: var(--bg); display: grid; grid-template-columns: 240px 1fr; height: 100vh; }
+    aside { border-right: 1px solid var(--line); background: #fff; overflow: auto; padding: 12px; }
+    aside h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 14px 0 6px; }
+    .field { padding: 3px 6px; border-radius: 4px; cursor: grab; }
+    .field:hover { background: #eef3fd; }
+    .field small { color: var(--muted); }
+    main { display: grid; grid-template-rows: auto auto 1fr auto; overflow: hidden; }
+    .shelf { display: flex; gap: 8px; align-items: center; padding: 8px 14px; border-bottom: 1px solid var(--line); background: #fff; min-height: 44px; }
+    .shelf > b { width: 90px; color: var(--muted); font-weight: 600; }
+    .pill { background: #e7eefc; color: #18418f; border-radius: 12px; padding: 2px 10px; display: inline-flex; gap: 6px; align-items: center; }
+    .pill button { border: 0; background: none; cursor: pointer; color: inherit; padding: 0; }
+    .pill select { border: 0; background: transparent; color: inherit; font: inherit; }
+    .drop { flex: 1; display: flex; gap: 6px; flex-wrap: wrap; min-height: 26px; border: 1px dashed transparent; border-radius: 6px; }
+    .drop.over { border-color: var(--accent); }
+    #chart { padding: 16px; overflow: auto; }
+    #status { padding: 6px 14px; color: var(--muted); border-top: 1px solid var(--line); background: #fff; font-size: 12px; }
+    details { padding: 0 14px 8px; }
+    pre { background: #fff; border: 1px solid var(--line); padding: 8px; overflow: auto; font-size: 12px; }
+    table { border-collapse: collapse; margin-top: 12px; }
+    td, th { border-bottom: 1px solid var(--line); padding: 3px 10px; text-align: right; }
+    th:first-child, td:first-child { text-align: left; }
+  </style>
+</head>
+<body>
+  <aside>
+    <h2>Fields</h2>
+    <div id="fields"></div>
+  </aside>
+  <main>
+    <div class="shelf"><b>Columns</b><div class="drop" id="dims" data-shelf="dims"></div></div>
+    <div class="shelf"><b>Measures</b><div class="drop" id="measures" data-shelf="measures"></div></div>
+    <div>
+      <div id="chart"></div>
+      <details><summary>SQL</summary><pre id="sql"></pre></details>
+    </div>
+    <div id="status">Drag a field onto Columns or Measures.</div>
+  </main>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
